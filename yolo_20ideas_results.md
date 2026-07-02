@@ -7,6 +7,23 @@ metric = center-distance **F1@10** (original 1280×720 space).
 Baseline: YOLO11s freeze-backbone @1280 = **F1@10 0.815** (P 0.712, R 0.952).
 The limiter was **precision** — false positives on no-ball frames.
 
+## Dataset
+
+Broadcast soccer, **1280×720**, one labeled ball center per frame (label = `frame,x,y,score`;
+`score=0` ⇒ ball absent). 5 games total (EPL / UCL / Ligue-1 / Bundesliga / Serie-A);
+**Sampdoria excluded** (bad labels), leaving 4 usable games → 3 train / 1 val.
+
+| split | games | frames (images) | ball present | no-ball (background) |
+| ----- | ----- | --------------- | ------------ | -------------------- |
+| **train** | 3 — Nantes 0-2 Paris SG · Bayern 1-2 Real Madrid · FC Augsburg 1-1 Dortmund | **9,408** | 6,899 (73%) | 2,509 (27%) |
+| **val**   | 1 — Middlesbrough 0-0 Leicester | **3,055** | 2,238 (73%) | 817 (27%) |
+
+**YOLO label conversion:** center-only `(x, y)` → fixed **20 px** square box
+(`class 0 = ball`); no-ball frames → empty label file (background negatives).
+Images symlinked (not copied). Note the small scale: **3 training games** is the
+core limitation — it caps generalization and is why capacity/data-hungry ideas
+regress (see below).
+
 ## 🏆 Champion: **WBF ensemble (YOLO11s + YOLO11m) + Viterbi gating** = F1@10 **0.855**
 
 (precision 0.774, recall 0.954) — stacks the two best ideas; Viterbi **fixes the
